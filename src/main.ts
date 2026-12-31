@@ -4,7 +4,7 @@ import './styles.css'
 import { createFireworks } from './fireworks.js'
 import { createScene, type Scene } from './scene/createScene.js'
 
-/** This far along the way to the celebration, it has arrived and the fireworks go off. */
+/** This far along either leg of the scroll, its end has arrived and the fireworks go off. */
 const ARRIVED = 0.9
 /** Scrolled back above this, the fireworks are ready to go off again on the next arrival. */
 const REARMED = 0.55
@@ -75,7 +75,19 @@ const scrollProgress = () => {
 }
 
 // The page is played by the scroll: the styles read --p and --q, and the fireworks go off on arrival.
-let armed = true
+const fireOnArrival = () => {
+  let armed = true
+  return (along: number) => {
+    if (armed && along >= ARRIVED) {
+      armed = false
+      launch()
+    } else if (!armed && along < REARMED) {
+      armed = true
+    }
+  }
+}
+const atCelebration = fireOnArrival()
+const atClosing = fireOnArrival()
 const showProgress = (progress: number) => {
   const arriving = Math.min(1, progress)
   const leaving = Math.max(0, progress - 1)
@@ -83,12 +95,8 @@ const showProgress = (progress: number) => {
   stage.style.setProperty('--q', leaving.toFixed(4))
   stage.dataset.act =
     arriving < 0.3 ? 'greeting' : arriving <= 0.62 ? 'between' : leaving < 0.4 ? 'celebration' : 'closing'
-  if (armed && arriving >= ARRIVED) {
-    armed = false
-    launch()
-  } else if (!armed && arriving < REARMED) {
-    armed = true
-  }
+  atCelebration(arriving)
+  atClosing(leaving)
 }
 
 try {
