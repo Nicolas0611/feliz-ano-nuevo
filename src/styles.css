@@ -311,7 +311,7 @@ body {
 .lede {
   max-width: 37em;
   margin: clamp(22px, 2.4vw, 32px) 0 0;
-  color: var(--muted);
+  color: #c6cddb;
   font-size: clamp(16px, 1.2vw, 18px);
   text-wrap: pretty;
 }
@@ -524,6 +524,14 @@ body {
   text-wrap: balance;
 }
 
+/* What the page is made with, quietly, under the closing words. */
+.stack {
+  margin: 0;
+  color: #c6cddb;
+  font-size: clamp(13px, 1.1vw, 16px);
+  text-wrap: balance;
+}
+
 /* A note beside the tree: an icon, two lines of text, and a rule that points at the tree. */
 .callout {
   position: absolute;
@@ -619,6 +627,38 @@ body {
     background:
       radial-gradient(90% 46% at 50% 76%, var(--mist) 0%, rgb(58 68 96 / 0.4) 36%, transparent 74%),
       linear-gradient(180deg, var(--night) 0%, #0c0e16 50%, #131722 100%);
+  }
+
+  /*
+   * The text is at the top here, so the light comes in from the lower right
+   * instead, behind the tree, softer, and dies out before it reaches the words.
+   */
+  .stage::before {
+    background: conic-gradient(
+      from 300deg at 112% 103%,
+      transparent 0deg,
+      rgb(170 190 240 / 0.07) 10deg,
+      rgb(205 220 255 / 0.3) 24deg,
+      rgb(232 239 255 / 0.46) 33deg,
+      rgb(196 212 252 / 0.2) 41deg,
+      rgb(170 190 240 / 0.05) 49deg,
+      transparent 56deg
+    );
+    -webkit-mask-image: radial-gradient(150% 64% at 112% 103%, #000 0%, #000 44%, transparent 94%);
+    mask-image: radial-gradient(150% 64% at 112% 103%, #000 0%, #000 44%, transparent 94%);
+  }
+
+  .stage::after {
+    background:
+      conic-gradient(
+        from 325deg at 112% 103%,
+        transparent 0deg,
+        rgb(240 245 255 / 0.3) 7deg,
+        transparent 14deg
+      ),
+      radial-gradient(46% 20% at 100% 100%, rgb(226 235 255 / 0.3), transparent 100%);
+    -webkit-mask-image: radial-gradient(140% 60% at 112% 103%, #000 0%, #000 40%, transparent 92%);
+    mask-image: radial-gradient(140% 60% at 112% 103%, #000 0%, #000 40%, transparent 92%);
   }
 
   .hero {
