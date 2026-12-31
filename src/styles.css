@@ -1,0 +1,747 @@
+:root {
+  --ink: #05060a;
+  --night: #0a0b12;
+  --slate: #1b1f2e;
+  --mist: #3a4460;
+  --white: #ffffff;
+  --text: #f4f6fa;
+  --muted: #8e97aa;
+  --line: rgb(255 255 255 / 0.1);
+  --green: #3ddc97;
+
+  --font: 'Poppins', system-ui, sans-serif;
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --gutter: clamp(10px, 1.2vw, 16px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: var(--gutter);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- The scroll ------------------------------------------------------------- */
+
+/*
+ * The page is one screen that stays put while a longer track scrolls past it.
+ * The track has two legs. How far along the first the reader is arrives as --p,
+ * 0 at the greeting and 1 at the celebration; how far along the second as --q,
+ * 0 at the celebration and 1 at the closing words. Everything on the stage is
+ * placed from those two.
+ */
+.scroll {
+  height: 360vh;
+}
+
+/* One rounded panel, almost black on the left, with light falling in from the upper right. */
+.stage {
+  --p: 0;
+  /* The greeting leaves over the first third of the scroll. */
+  --leave: clamp(0, calc(var(--p) * 3.4), 1);
+  /* The big letters arrive once the tree is most of the way to the middle. */
+  --arrive: clamp(0, calc((var(--p) - 0.4) * 3), 1);
+  /* The notes on either side come last. */
+  --settle: clamp(0, calc((var(--p) - 0.66) * 4.5), 1);
+  /* How much of the snow shows behind the greeting: thinned while it is there to be read. */
+  --veil: calc(0.38 + 0.62 * var(--leave));
+  --q: 0;
+  /* The celebration leaves over the first third of the second leg. */
+  --depart: clamp(0, calc(var(--q) * 2.8), 1);
+  /* The closing words come once the tree has sunk out of their way. */
+  --close: clamp(0, calc((var(--q) - 0.42) * 2.8), 1);
+  /* The box the tree fills at the celebration. A little taller than the stage, so its foot rests on the lower edge. */
+  --end-box: 8% 15% -3%;
+
+  position: sticky;
+  top: var(--gutter);
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  height: calc(100svh - 2 * var(--gutter));
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(34% 44% at 78% 50%, rgb(98 112 150 / 0.5) 0%, rgb(58 68 96 / 0.3) 45%, transparent 78%),
+    radial-gradient(80% 110% at 100% 100%, var(--slate) 0%, transparent 62%),
+    linear-gradient(118deg, var(--night) 0%, #0b0d15 52%, #151a27 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  /* A press anywhere moves the snow, so it must not start a text selection. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The beam: a fan of light from a point just past the upper right corner, aimed at the tree. */
+.stage::before,
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stage::before {
+  background: conic-gradient(
+    from 196deg at 104% -4%,
+    transparent 0deg,
+    rgb(170 190 240 / 0.08) 8deg,
+    rgb(205 220 255 / 0.4) 24deg,
+    rgb(232 239 255 / 0.62) 33deg,
+    rgb(196 212 252 / 0.3) 44deg,
+    rgb(170 190 240 / 0.09) 58deg,
+    transparent 70deg
+  );
+  filter: blur(22px);
+  -webkit-mask-image: radial-gradient(125% 125% at 104% -4%, #000 0%, #000 50%, transparent 92%);
+  mask-image: radial-gradient(125% 125% at 104% -4%, #000 0%, #000 50%, transparent 92%);
+}
+
+/* A narrower, brighter ray inside it, and the glare where the light comes in. */
+.stage::after {
+  background:
+    conic-gradient(
+      from 214deg at 104% -4%,
+      transparent 0deg,
+      rgb(240 245 255 / 0.42) 6deg,
+      transparent 13deg,
+      transparent 20deg,
+      rgb(228 236 255 / 0.26) 25deg,
+      transparent 32deg
+    ),
+    radial-gradient(20% 34% at 97% 40%, rgb(226 235 255 / 0.5), transparent 100%),
+    radial-gradient(30% 34% at 100% 0%, rgb(226 235 255 / 0.55), transparent 100%);
+  filter: blur(12px);
+  -webkit-mask-image: radial-gradient(115% 115% at 104% -4%, #000 0%, #000 46%, transparent 88%);
+  mask-image: radial-gradient(115% 115% at 104% -4%, #000 0%, #000 46%, transparent 88%);
+}
+
+/* --- The layers under the text ---------------------------------------------- */
+
+/* From the back: the big letters, the shadow the tree throws on them, the fireworks, then the snow and the tree. */
+.mega,
+.tree-shadow,
+.fireworks,
+.scene {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fireworks,
+.scene {
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+  /* The snow thins out behind the greeting, so the words stay easy to read. */
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--veil)) 0%, rgb(0 0 0 / var(--veil)) 28%, #000 50%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--veil)) 0%, rgb(0 0 0 / var(--veil)) 28%, #000 50%);
+}
+
+.stage[data-ready] .scene {
+  opacity: 1;
+}
+
+/* The two boxes the tree stands in. They are only measured: the tree itself is drawn on the canvas. */
+.slot {
+  pointer-events: none;
+}
+
+.slot-start {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.slot-end {
+  position: absolute;
+  inset: var(--end-box);
+}
+
+/* For the closing words the tree sinks until only its upper half rises from the foot of the stage. */
+.slot-close {
+  position: absolute;
+  inset: 47% 10% -45%;
+}
+
+/*
+ * The shadow the tree throws on the letters behind it: its own outline, soft,
+ * falling to the right across the year. It only reaches as far down as the letters.
+ */
+.tree-shadow {
+  inset: var(--end-box);
+  display: flex;
+  justify-content: center;
+  opacity: calc(var(--settle) * (1 - var(--depart)));
+  filter: blur(clamp(9px, 1.5vw, 24px));
+  transform: translate3d(9.5%, 1.5%, 0);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 32%, transparent 50%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 32%, transparent 50%);
+}
+
+/* The outline of the tree: as tall as the box, and as wide as the tree is for that height. */
+.tree-shadow span {
+  height: 100%;
+  aspect-ratio: 0.94 / 1.075;
+  background: rgb(3 5 12 / 0.66);
+  clip-path: polygon(50% 4%, 100% 100%, 0 100%);
+}
+
+/* The light the tree stands in, one pool for each place. They breathe slowly. */
+.slot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  animation: breathe 9s ease-in-out infinite;
+}
+
+.slot-start::before {
+  inset: 6% 2%;
+  background: radial-gradient(
+    closest-side at 54% 52%,
+    rgb(226 234 255 / 0.2),
+    rgb(160 178 222 / 0.08) 52%,
+    transparent 100%
+  );
+  opacity: calc(1 - var(--leave));
+}
+
+.slot-end::before {
+  inset: 0 -10% 10%;
+  background: radial-gradient(
+    closest-side at 50% 46%,
+    rgb(226 234 255 / 0.16),
+    rgb(160 178 222 / 0.07) 55%,
+    transparent 100%
+  );
+  opacity: var(--arrive);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* --- The greeting ----------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  padding: clamp(40px, 6vw, 72px) 0 clamp(40px, 6vw, 72px) clamp(24px, 6.5vw, 128px);
+  opacity: calc(1 - var(--leave));
+  transform: translate3d(calc(var(--leave) * -56px), 0, 0);
+}
+
+/* Once it has faded out it is also out of reach, so its button cannot be pressed unseen. */
+.stage[data-act='between'] .hero,
+.stage[data-act='celebration'] .hero,
+.stage[data-act='closing'] .hero,
+.stage[data-act='between'] .chip,
+.stage[data-act='celebration'] .chip,
+.stage[data-act='closing'] .chip {
+  visibility: hidden;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 5px 13px 5px 11px;
+  border: 1px solid rgb(61 220 151 / 0.22);
+  border-radius: 999px;
+  background: rgb(61 220 151 / 0.07);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(61 220 151 / 0.16);
+}
+
+.title {
+  max-width: 9.6em;
+  margin: clamp(22px, 2.4vw, 32px) 0 0;
+  color: var(--white);
+  font-size: clamp(42px, 5.2vw, 84px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 37em;
+  margin: clamp(22px, 2.4vw, 32px) 0 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.2vw, 18px);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(28px, 3.2vw, 44px);
+}
+
+/* A pill of pearl: one soft highlight, a hairline of shadow, and a quiet glow on the dark. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f8 52%, #dde2ec 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgb(18 24 44 / 0.14),
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 14px 30px -14px rgb(0 0 0 / 0.8),
+    0 0 44px -10px rgb(205 218 255 / 0.4);
+  color: #0b0d14;
+  font: 500 16px / 1 var(--font);
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition:
+    transform 260ms var(--ease),
+    box-shadow 260ms var(--ease);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgb(18 24 44 / 0.14),
+    0 0 0 1px rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 18px 34px -14px rgb(0 0 0 / 0.8),
+    0 0 56px -8px rgb(205 218 255 / 0.6);
+}
+
+.button:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 80ms;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
+}
+
+.button-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: -6px;
+}
+
+.chip {
+  position: absolute;
+  right: clamp(16px, 4%, 48px);
+  bottom: 13%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 318px;
+  margin: 0;
+  padding: 11px 20px 11px 11px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 16px;
+  /* Smoked glass: dark enough to read white text on, even with the bright tree behind it. */
+  background: linear-gradient(135deg, rgb(44 52 74 / 0.62), rgb(16 20 32 / 0.58));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 24px 44px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  color: #eef1f7;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: calc(1 - var(--leave));
+  pointer-events: none;
+}
+
+.chip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--white);
+}
+
+.chip-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Without WebGL there is no snow and no tree, and the chip says so. */
+.stage[data-unsupported] .chip {
+  inset: 50% auto auto 75%;
+  transform: translate(-50%, -50%);
+}
+
+/* --- The celebration -------------------------------------------------------- */
+
+/*
+ * Two words that together fill the width of the stage, with the tree standing
+ * in front of where they meet. Held back on short, wide screens so they never
+ * grow taller than the tree has room for.
+ */
+.mega {
+  inset: 10% 2.4% auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(56px, min(21.4vw, 42svh), 460px);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  opacity: calc(var(--arrive) * (1 - var(--depart)));
+}
+
+/* They come in from behind the tree and draw apart. */
+.mega-left {
+  transform: translate3d(calc((1 - var(--arrive)) * 9%), 0, 0);
+}
+
+.mega-right {
+  transform: translate3d(calc((1 - var(--arrive)) * -9%), 0, 0);
+}
+
+.finale {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  opacity: calc(var(--settle) * (1 - var(--depart)));
+  transform: translate3d(0, calc((1 - var(--settle)) * 18px), 0);
+  pointer-events: none;
+}
+
+.stage[data-act='celebration'] .finale {
+  visibility: visible;
+}
+
+/* --- The closing words ------------------------------------------------------- */
+
+/* Centred in the upper half of the stage, above the tree. */
+.closing {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.4vw, 30px);
+  height: 47%;
+  padding: 0 clamp(22px, 6vw, 96px);
+  text-align: center;
+  visibility: hidden;
+  opacity: var(--close);
+  transform: translate3d(0, calc((1 - var(--close)) * 22px), 0);
+  pointer-events: none;
+}
+
+.stage[data-act='closing'] .closing {
+  visibility: visible;
+}
+
+/* Whose words they are, in a pill of smoked glass. */
+.handle {
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(44 52 74 / 0.5), rgb(16 20 32 / 0.46));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  color: var(--text);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.closing-line {
+  max-width: 19ch;
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(34px, 5.3vw, 88px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* A note beside the tree: an icon, two lines of text, and a rule that points at the tree. */
+.callout {
+  position: absolute;
+  width: clamp(190px, 21vw, 300px);
+}
+
+.callout-left {
+  top: 50%;
+  left: 11%;
+}
+
+.callout-right {
+  top: 54%;
+  right: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.callout-icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  color: var(--white);
+  filter: drop-shadow(0 0 14px rgb(205 218 255 / 0.55));
+}
+
+.callout-title,
+.callout-sub {
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.4;
+}
+
+.callout-title {
+  color: var(--white);
+  font-weight: 500;
+}
+
+.callout-sub {
+  color: var(--muted);
+}
+
+/* The rule ends in a dot on the side the tree is on, and reaches a little past the text toward it. */
+.callout-line {
+  position: relative;
+  display: block;
+  width: 116%;
+  height: 1px;
+  margin-top: 20px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.6));
+}
+
+.callout-line::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 0.18);
+}
+
+.callout-right .callout-line {
+  margin: 0 0 24px;
+  background: linear-gradient(270deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.6));
+}
+
+.callout-right .callout-line::after {
+  right: auto;
+  left: -4px;
+}
+
+.finale-action {
+  position: absolute;
+  right: 9%;
+  bottom: 10%;
+  pointer-events: auto;
+}
+
+/* --- Narrow screens ----------------------------------------------------------- */
+
+@media (max-width: 780px) {
+  /* One column: the greeting, then the tree in whatever height is left. */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 46% at 50% 76%, var(--mist) 0%, rgb(58 68 96 / 0.4) 36%, transparent 74%),
+      linear-gradient(180deg, var(--night) 0%, #0c0e16 50%, #131722 100%);
+  }
+
+  .hero {
+    flex: none;
+    padding: 28px 22px 0;
+    transform: translate3d(0, calc(var(--leave) * -40px), 0);
+  }
+
+  .title {
+    font-size: clamp(34px, 9.6vw, 44px);
+  }
+
+  .lede {
+    font-size: 15px;
+  }
+
+  .hero .button {
+    flex: 1 1 100%;
+  }
+
+  .slot-start {
+    flex: 1 1 0;
+    order: 1;
+  }
+
+  /* Between the big letters and the card at the foot of the screen. */
+  .stage {
+    --end-box: 21% -8% 25%;
+  }
+
+  .slot-close {
+    inset: 50% -8% -24%;
+  }
+
+  .closing {
+    height: 50%;
+  }
+
+  /* There is no room to float a hint over the tree. */
+  .chip {
+    display: none;
+  }
+
+  /* The text is above the tree here, not beside it, and the snow is thinned from the top instead. */
+  .scene {
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      rgb(0 0 0 / var(--veil)) 0%,
+      rgb(0 0 0 / var(--veil)) 30%,
+      #000 56%
+    );
+    mask-image: linear-gradient(180deg, rgb(0 0 0 / var(--veil)) 0%, rgb(0 0 0 / var(--veil)) 30%, #000 56%);
+  }
+
+  /* The two words stack, and the tree stands in front of the lower one. */
+  .mega {
+    inset: 6% 0 auto;
+    flex-direction: column;
+    align-items: center;
+    font-size: 37vw;
+    line-height: 0.88;
+  }
+
+  .mega-left {
+    transform: translate3d(0, calc((1 - var(--arrive)) * 30%), 0);
+  }
+
+  .mega-right {
+    transform: translate3d(0, calc((1 - var(--arrive)) * -30%), 0);
+  }
+
+  /* The notes and the button gather in one card of smoked glass at the foot of the screen. */
+  .finale {
+    inset: auto 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+    padding: 16px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgb(44 52 74 / 0.66), rgb(16 20 32 / 0.62));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  }
+
+  .callout {
+    position: static;
+    width: auto;
+  }
+
+  .callout-icon {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 8px;
+  }
+
+  .callout-title,
+  .callout-sub {
+    font-size: 13px;
+  }
+
+  .callout-line {
+    display: none;
+  }
+
+  .finale-action {
+    position: static;
+    grid-column: 1 / -1;
+  }
+
+  .finale-action .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot::before {
+    animation: none;
+  }
+
+  .button,
+  .scene {
+    transition: none;
+  }
+}

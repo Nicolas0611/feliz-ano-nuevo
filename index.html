@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060a" />
+    <meta
+      name="description"
+      content="Feliz año nuevo: una página en Three.js donde nieva, con un árbol de vidrio y fuegos artificiales."
+    />
+    <title>Feliz año nuevo</title>
+  </head>
+  <body>
+    <!-- Taller than the screen: scrolling through it plays the page from the greeting to the celebration. -->
+    <main class="scroll" id="scroll">
+      <div class="stage" id="stage">
+        <h2 class="mega" id="mega">
+          <span class="mega-word mega-left" aria-hidden="true">Feliz</span>
+          <span class="mega-word mega-right" id="mega-year" aria-hidden="true"></span>
+        </h2>
+        <div class="tree-shadow" aria-hidden="true"><span></span></div>
+        <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
+        <canvas
+          class="scene"
+          id="scene"
+          role="img"
+          aria-label="Nieve cayendo sobre toda la página y un árbol de vidrio iridiscente en espiral."
+        ></canvas>
+
+        <!-- The places the tree stands in: beside the greeting, in the middle of the celebration, then under the closing words. -->
+        <div class="slot slot-start" id="slot-start"></div>
+        <div class="slot slot-end" id="slot-end"></div>
+        <div class="slot slot-close" id="slot-close"></div>
+
+        <section class="hero">
+          <p class="badge"><span class="badge-dot" aria-hidden="true"></span><span id="countdown"></span></p>
+
+          <h1 class="title">Que <span id="year"></span> te traiga todo lo bueno.</h1>
+          <p class="lede">
+            Que cada copo sea un deseo cumplido: salud, calma, buena compañía y muchos motivos para brindar.
+          </p>
+
+          <div class="actions">
+            <button class="button" id="descend" type="button">
+              Celebrar el año nuevo
+              <svg
+                class="button-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <p class="chip">
+          <span class="chip-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M14 4.1 12 6" />
+              <path d="m5.1 8-2.9-.8" />
+              <path d="m6 12-1.9 2" />
+              <path d="M7.2 2.2 8 5.1" />
+              <path
+                d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+              />
+            </svg>
+          </span>
+          <span id="hint">Haz clic donde quieras para soplar la nieve. Mantén pulsado para arremolinarla.</span>
+        </p>
+
+        <section class="finale" aria-label="Celebración">
+          <div class="callout callout-left">
+            <svg
+              class="callout-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m10 20-1.25-2.5L6 18" />
+              <path d="M10 4 8.75 6.5 6 6" />
+              <path d="m14 20 1.25-2.5L18 18" />
+              <path d="m14 4 1.25 2.5L18 6" />
+              <path d="m17 21-3-6h-4" />
+              <path d="m17 3-3 6 1.5 3" />
+              <path d="M2 12h6.5L10 9" />
+              <path d="m20 10-1.5 2 1.5 2" />
+              <path d="M22 12h-6.5L14 15" />
+              <path d="m4 10 1.5 2L4 14" />
+              <path d="m7 21 3-6-1.5-3" />
+              <path d="m7 3 3 6h4" />
+            </svg>
+            <p class="callout-title" id="count-title"></p>
+            <p class="callout-sub" id="count-sub"></p>
+            <span class="callout-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="callout callout-right">
+            <span class="callout-line" aria-hidden="true"></span>
+            <svg
+              class="callout-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+              />
+              <path d="M20 3v4" />
+              <path d="M22 5h-4" />
+              <path d="M4 17v2" />
+              <path d="M5 18H3" />
+            </svg>
+            <p class="callout-title">Pide un deseo</p>
+            <p class="callout-sub">y lánzalo al cielo</p>
+          </div>
+
+          <div class="finale-action">
+            <button class="button" id="celebrate" type="button">Feliz año nuevo</button>
+          </div>
+        </section>
+
+        <section class="closing" aria-label="Despedida">
+          <p class="handle">@nico.designengineer</p>
+          <p class="closing-line">Este año vamos a construir muchas cosas.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
